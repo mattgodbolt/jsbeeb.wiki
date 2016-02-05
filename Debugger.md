@@ -12,4 +12,35 @@ Once in the debugger the following keys are active:
 * b - go "back" in the disassembler stack. clicking the blue highlighted addresses takes you to the destination of JSR etc. 'b' pops back to where you were disassembling before.
 * t - toggle breakpoint on the current instruction (also you can click in the margin)
 
-Breakpoints are a little trickier currently. They're supported, but need work; you need to enter them in the Javascript console.
+CPU breakpoints can be toggled by clicking in the margin of the disassembly. Memory watches and more sophisticated breakpoints are also supported, but require some Javascript.
+
+Advanced
+--------
+
+To set conditional breakpoints, or to instrument memory reads and writes, bring up the Javascript console. You can do this from the Chrome/Firefox menu, or by pressing the hotkey associated with it. In Chrome it's ctrl-shift-J but note you must already be in the debugger (ctrl-HOME) else jsbeeb will interpret the ctrl-shift-J as a BBC keypress.
+
+In the Javascript console, most interaction is via the `processor` object. It has `readmem` and `writemem` functions which read and write the BBC memory map.
+
+To set breakpoints, there are are `processor.debugInstruction`, `processor.debugRead` and `processor.debugWrite` hooks. To add a hook you supply a function which is run on every instruction, or read, or write respectively. It may then choose to stop the emulation on a breakpoint, or simply just print something out. You `add` the function to the relevant debug hook, and if the instruction debug returns `true`, a breakpoint is entered.
+
+The instruction hook gets the program counter as a parameter, the read gets the address, and the write gets the address and value to be written. The CPU registers are available as `processor.a` etc.
+
+A very simple example to breakpoint on any instruction executing at $e00 with an accumulator of 12:
+
+```javascript
+processor.debugInstruction.add(function(pc) { return pc == 0xe00 && processor.a == 12; });
+```
+
+Or how about instrumenting every write to MODE 7 memory?
+```javascript
+processor.debugWrite.add(function(addr, val) { if (addr >= 0x7c00 && addr < 0x8000) console.log("Wrote " + val, " to screen RAM at pc=" + processor.pc); });
+```
+
+As a printing convenience, there's a utils package that supplies `hexbyte` and `hexword` functions:
+
+```javascript
+utils = require('utils');
+console.log(utils.hexword(1234)); // prints 04d2
+```
+
+Also of use is a debug function on the processor `processor.dumpTime` which prints the last 256 values of PC, A, X and Y.
