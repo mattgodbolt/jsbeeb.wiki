@@ -43,4 +43,6 @@ utils = require('utils');
 console.log(utils.hexword(1234)); // prints 04d2
 ```
 
-Also of use is a debug function on the processor `processor.dumpTime` which prints the last 256 values of PC, A, X and Y.
+Returning a truthy value from any of the debug functions will break into the debugger.
+
+Also of use is a debug function on the processor `processor.dumpTrace()` which prints the last 256 values of PC, A, X and Y.
