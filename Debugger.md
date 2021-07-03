@@ -17,7 +17,7 @@ CPU breakpoints can be toggled by clicking in the margin of the disassembly. Mem
 Advanced
 --------
 
-To set conditional breakpoints, or to instrument memory reads and writes, bring up the Javascript console. You can do this from the Chrome/Firefox menu, or by pressing the hotkey associated with it. In Chrome it's ctrl-shift-J but note you must already be in the debugger (ctrl-HOME) else jsbeeb will interpret the ctrl-shift-J as a BBC keypress.
+To set conditional breakpoints, or to instrument memory reads and writes, bring up the Javascript console. You can do this from the Chrome/Firefox menu, or by pressing the hotkey associated with it. In Chrome it's `ctrl-shift-J` but note you must already be in the debugger (`ctrl-HOME`) else jsbeeb will interpret the `ctrl-shift-J` as a BBC keypress.
 
 In the Javascript console, most interaction is via the `processor` object. It has `readmem` and `writemem` functions which read and write the BBC memory map.
 ```javascript
@@ -41,6 +41,10 @@ Or how about instrumenting every write to MODE 7 memory?
 ```javascript
 processor.debugWrite.add(function(addr, val) { if (addr >= 0x7c00 && addr < 0x8000) console.log("Wrote " + val, " to screen RAM at pc=" + processor.pc); });
 ```
+To remove your function from a hook: 
+```javascript
+processor.debugInstruction.clear;
+```
 
 As a printing convenience, there's a utils package that supplies `hexbyte` and `hexword` functions:
 
@@ -52,5 +56,23 @@ console.log(utils.hexword(1234)); // prints 04d2
 Returning a truthy value from any of the debug functions will break into the debugger.
 
 Also of use is a debug function on the processor `processor.dumpTrace()` which prints the last 256 values of PC, A, X and Y.
+```javascript
+processor.dumpTrace()
+26be EOR ($86),Y ; $ 04 01 05
+26c0 STA ($86),Y ; $ 04 01 05
+26c2 DEY             04 01 04
+26c3 BPL $26b9       04 01 04
+26b9 LDA $2058,Y     2c 01 04
+...
+```
 
-As the console is a full javascript REPL, variables and functions can be declared.
+As the console is a full javascript REPL, new variables and functions can be declared and used to work with the jsbeeb objects.  This declares a new 64K array, representing the BBC micro address space and increments the element for on each instruction as it is executed.  This will not break on each instruction.
+```javascript
+counts = new Uint32Array(65536);  // 64K address space
+processor.debugInstruction.add((pc) => { counts[pc]++; })
+
+// After running for some time, the data can be output to the console
+for (let x = 0x2600; x < 0x2B00; ++x)
+if ( counts[x] > 0 ) {
+    console.log(`${utils.hexword(x)}, "${processor.opcodes.opcodes[instructs[x]]}", ${counts[x]}, ${cycles[x]}`);}; 
+```
