@@ -20,12 +20,18 @@ Advanced
 To set conditional breakpoints, or to instrument memory reads and writes, bring up the Javascript console. You can do this from the Chrome/Firefox menu, or by pressing the hotkey associated with it. In Chrome it's ctrl-shift-J but note you must already be in the debugger (ctrl-HOME) else jsbeeb will interpret the ctrl-shift-J as a BBC keypress.
 
 In the Javascript console, most interaction is via the `processor` object. It has `readmem` and `writemem` functions which read and write the BBC memory map.
+```javascript
+processor.readmem(0x2b99)
+255
+processor.writemem(0x2b99,0)
+undefined
+```
 
 To set breakpoints, there are are `processor.debugInstruction`, `processor.debugRead` and `processor.debugWrite` hooks. To add a hook you supply a function which is run on every instruction, or read, or write respectively. It may then choose to stop the emulation on a breakpoint, or simply just print something out. You `add` the function to the relevant debug hook, and if the instruction debug returns `true`, a breakpoint is entered.
 
 The instruction hook gets the program counter as a parameter, the read gets the address, and the write gets the address and value to be written. The CPU registers are available as `processor.a` etc.
 
-A very simple example to breakpoint on any instruction executing at $e00 with an accumulator of 12:
+A very simple example to breakpoint on any instruction executing at $e00 with an accumulator of 12 (will break due to the `return true`)
 
 ```javascript
 processor.debugInstruction.add(function(pc) { return pc == 0xe00 && processor.a == 12; });
@@ -46,3 +52,5 @@ console.log(utils.hexword(1234)); // prints 04d2
 Returning a truthy value from any of the debug functions will break into the debugger.
 
 Also of use is a debug function on the processor `processor.dumpTrace()` which prints the last 256 values of PC, A, X and Y.
+
+As the console is a full javascript REPL, variables and functions can be declared.
