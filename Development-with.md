@@ -1,4 +1,4 @@
-# JSBeeb as a Development Environment
+# JSBeeb within your development environment
 
 _jsbeeb_ can be efficiently included in your build cycle as follows.  This shows a example using _BeebAsm_, but any build script that can output an `.ssd` file can be made to work.
 
