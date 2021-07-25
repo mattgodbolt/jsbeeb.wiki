@@ -1,6 +1,6 @@
 Welcome to the jsbeeb wiki!
 
-More to follow.
+See the readme for current information [https://github.com/mattgodbolt/jsbeeb#readme](https://github.com/mattgodbolt/jsbeeb#readme)
 
 jsbeeb - Javascript BBC Micro emulator
 A BBC Micro emulator in Javascript. Runs on Firefox, Chrome and Microsoft Edge. Emulates a 32K BBC B (with sideways RAM) and a 128K BBC Master. The BBC had a somewhat different-looking keyboard to a modern PC, and so it's useful to know some of the mappings:
