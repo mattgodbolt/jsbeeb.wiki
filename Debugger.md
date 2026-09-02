@@ -14,6 +14,21 @@ Once in the debugger the following keys are active:
 
 CPU breakpoints can be toggled by clicking in the margin of the disassembly. Memory watches and more sophisticated breakpoints are also supported, but require some JavaScript.
 
+The console surface
+-------------------
+
+jsbeeb puts a small set of names on `window` for use from the browser's JavaScript console. This is a deliberate, supported surface (kept in `src/web/console-surface.js`):
+
+* `processor` - the 6502 itself. Registers as `processor.a`, `x`, `y`, `s`, `pc`; memory via `readmem`/`writemem`; the debug hooks, `dumpTrace()` and `disassembler` described below.
+* `video` - the video ULA and CRTC internals.
+* `soundChip` - the sound chip internals.
+* `go()` - resume emulation.
+* `stop(debug)` - halt emulation; `stop(true)` also drops into the debugger at the current PC.
+* `hd(start, end)` - print a hex dump of memory from `start` up to (not including) `end`, e.g. `hd(0x400, 0x500)`.
+* `m7dump()` - print the MODE 7 screen RAM (&7C00-&7FE7) as text.
+* `benchmarkCpu(cycles)` / `benchmarkVideo(cycles)` - run the CPU or video emulation flat out for `cycles` cycles (default ten million) and report the achieved virtual MHz.
+* `profileCpu(cycles)` / `profileVideo(cycles)` - the same, wrapped in `console.profile()` so the browser's profiler captures the run.
+
 Advanced
 --------
 
@@ -27,35 +42,33 @@ processor.writemem(0x2b99,0)
 undefined
 ```
 
-To set breakpoints, there are are `processor.debugInstruction`, `processor.debugRead` and `processor.debugWrite` hooks. To add a hook you supply a function which is run on every instruction, or read, or write respectively. It may then choose to stop the emulation on a breakpoint, or simply just print something out. You `add` the function to the relevant debug hook, and if the instruction debug returns `true`, a breakpoint is entered.
+To set breakpoints, there are `processor.debugInstruction`, `processor.debugRead` and `processor.debugWrite` hooks. To add a hook you supply a function which is run on every instruction, or read, or write respectively. It may then choose to stop the emulation on a breakpoint, or simply just print something out. You `add` the function to the relevant debug hook, and if it returns `true`, a breakpoint is entered.
 
 The instruction hook gets the program counter as a parameter, the read gets the address, and the write gets the address and value to be written. The CPU registers are available as `processor.a` etc.
 
 A very simple example to breakpoint on any instruction executing at $e00 with an accumulator of 12 (will break due to the `return true`)
 
 ```javascript
-processor.debugInstruction.add(function(pc) { return pc == 0xe00 && processor.a == 12; });
+processor.debugInstruction.add((pc) => pc === 0xe00 && processor.a === 12);
 ```
 
 Or how about instrumenting every write to MODE 7 memory?
 ```javascript
-processor.debugWrite.add(function(addr, val) { if (addr >= 0x7c00 && addr < 0x8000) console.log("Wrote " + val, " to screen RAM at pc=" + processor.pc); });
+processor.debugWrite.add((addr, val) => {
+    if (addr >= 0x7c00 && addr < 0x8000)
+        console.log(`Wrote ${val} to screen RAM at pc=${processor.pc.toString(16)}`);
+});
 ```
-To remove your function from a hook: 
+
+`add` returns the handler with a `remove` attached, so to take a single hook off again:
 ```javascript
-processor.debugInstruction.clear;
+const hook = processor.debugInstruction.add((pc) => pc === 0xe00);
+// later...
+hook.remove();
 ```
+or `processor.debugInstruction.clear()` removes every handler on that hook.
 
-As a printing convenience, there's a utils package that supplies `hexbyte` and `hexword` functions:
-
-```javascript
-utils = require('utils');
-console.log(utils.hexword(1234)); // prints 04d2
-```
-
-Returning a truthy value from any of the debug functions will break into the debugger.
-
-Also of use is a debug function on the processor `processor.dumpTrace()` which prints the last 256 values of PC, A, X and Y.
+Also of use is a debug function on the processor `processor.dumpTrace()` which prints the last 256 instructions with the A, X and Y registers.
 ```javascript
 processor.dumpTrace()
 26be EOR ($86),Y ; $ 04 01 05
@@ -66,13 +79,18 @@ processor.dumpTrace()
 ...
 ```
 
-As the console is a full javascript REPL, new variables and functions can be declared and used to work with the jsbeeb objects.  This declares a new 64K array, representing the BBC micro address space and increments the element for on each instruction as it is executed.  This will not break on each instruction.
-```javascript
-counts = new Uint32Array(65536);  // 64K address space
-processor.debugInstruction.add((pc) => { counts[pc]++; })
+The disassembler is available too: `processor.disassembler.disassemble(addr, true)` returns a two-element array of the instruction text at `addr` and the address of the next instruction.
 
-// After running for some time, the data can be output to the console
-for (let x = 0x2600; x < 0x2B00; ++x)
-if ( counts[x] > 0 ) {
-    console.log(`${utils.hexword(x)}, "${processor.opcodes.opcodes[instructs[x]]}", ${counts[x]}, ${cycles[x]}`);}; 
+As the console is a full JavaScript REPL, new variables and functions can be declared and used to work with the jsbeeb objects. This counts how often each instruction executes, without breaking into the debugger:
+```javascript
+const counts = new Uint32Array(65536);
+processor.debugInstruction.add((pc) => { counts[pc]++; });
+```
+After the code you are interested in has run for a while, print the hot instructions in a range:
+```javascript
+for (let addr = 0x2600; addr < 0x2b00; ++addr) {
+    if (!counts[addr]) continue;
+    const [dis] = processor.disassembler.disassemble(addr, true);
+    console.log(addr.toString(16).padStart(4, "0"), dis, counts[addr]);
+}
 ```
