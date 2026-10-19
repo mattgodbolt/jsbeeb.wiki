@@ -4,26 +4,32 @@ _jsbeeb_ can be efficiently included in your build cycle as follows.  This shows
 
 ## Windows example setup
 
-Setup a local installation of _jsbeeb_ with a clone of the repo (e.g. to `C:\workspace\bbc\jsbeeb`), and then run a local webserver.
+Setup a local installation of _jsbeeb_ with a clone of the repo (e.g. to `C:\workspace\bbc\jsbeeb`), install its dependencies with [Node.js](https://nodejs.org/), and then run its development server.
 ```
 C:\workspace\bbc> cd jsbeeb
-C:\workspace\bbc\jsbeeb> python -m http.server
-Serving HTTP on :: port 8000 (http://[::]:8000/) ...
+C:\workspace\bbc\jsbeeb> npm install
+C:\workspace\bbc\jsbeeb> npm start
+...
+  ➜  Local:   http://localhost:5173/
 ```
-Test that jsbeeb is running - launch `http://localhost:8000`.
+Test that jsbeeb is running - launch `http://localhost:5173`.
 
-_jsbeeb_ can load a disc image from its local `discs` folder, e.g. `C:\workspace\BBC\jsbeeb\discs`, with the parameter `disc1=image.ssd` and will boot from that disc with the `autoboot` parameter.
+_jsbeeb_ can load a disc image from its local `public\discs` folder, e.g. `C:\workspace\bbc\jsbeeb\public\discs`, with the parameter `disc1=image.ssd` and will boot from that disc with the `autoboot` parameter.
 
 So if working with beebasm then you can use a `.cmd` file like this to build MYAPP, and copy the output to the jsbeeb folder.
 ```
 ..\beebasm-1.09\beebasm -i source.asm -do MYAPP.ssd -boot MYAPP
 ..\beebasm-1.09\beebasm.exe  -vc -i source.asm -v > build_output.asm
 
-copy MYAPP.ssd C:\workspace\BBC\jsbeeb\discs
+copy MYAPP.ssd C:\workspace\bbc\jsbeeb\public\discs
 ```
 
 Then run MYAPP as follows:
-`http://localhost:8000/?&about&keyLayout=natural&disc1=MYAPP.ssd&autoboot`
+`http://localhost:5173/?keyLayout=natural&disc1=MYAPP.ssd&autoboot`
 Just refresh the page after each build to test the application.
 
+## Without a local copy of jsbeeb
 
+`disc1=` also takes a full URL, so the copy of jsbeeb at [bbc.xania.org](https://bbc.xania.org/) can load a disc from any web server that sends an `Access-Control-Allow-Origin` header (the browser refuses it otherwise). A disc committed to a public GitHub repo loads with `disc1=github:OWNER/REPO/PATH`; see [[URL parameters]].
+
+You can also drop the `.ssd` on the jsbeeb page, or open it from the media window (**Media** on the top bar), but a link is quicker to repeat after every build.
