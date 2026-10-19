@@ -15,7 +15,7 @@ Sessions need a BBC Model B or Master, without a second processor.
 * Open the link the host sent. Or pick **More > Shared session**, paste the link (or just the room's name) under **Join**, and click **Join**.
 * Your machine is replaced by the host's. If the host's model or machine settings differ from yours, your page reloads as the host's machine first. A page running a different version of jsbeeb is turned away; whoever is older should reload.
 * Joining from the dialog keeps your own display, sound and keyboard settings, and any `KEY.` or `GP.` mappings in your URL.
-* Your drives get copies of the host's discs, so nothing written in the session reaches your own discs.
+* Your drives get copies of the host's discs, in place of whatever was in them. Writes in the session go to those copies, so nothing written in the session reaches your own discs.
 * If the host goes, your machine carries on by itself.
 
 `?client=ROOM` joins room `ROOM`, and `?name=NAME` sets your name for either.
@@ -37,11 +37,13 @@ The machine in control puts everyone's keys in order, so its own keys go in stra
 
 The host takes control back when it presses BREAK, and when the person in control leaves or goes quiet.
 
-## What isn't shared
+## What goes through the session
 
 * Joysticks, gamepads, the mouse joystick and the accessibility switches aren't sent. Every machine's analogue inputs read the middle for the whole session.
 * Anything that pauses the host (a dialog, the rewind strip, loading a state, the pause button) pauses everyone until it's done.
-* Pasting, resets, rewinding, loading a state, the debugger and changing discs don't go through the session. When the host does one of these, the others are brought back in step with the host.
+* The host's BREAK goes through the session like any key. **Reset > Hard reset** or a rewind on the host starts everyone afresh from the host's machine.
+* Pasting on the host doesn't go through the session: each guest's machine drifts from the host's, notices, says it has desynced and is brought back in step from the host. A paste can do this more than once, and the second notice asks for a bug report ([#1407](https://github.com/mattgodbolt/jsbeeb/issues/1407)).
+* Loading a state, the debugger and changing discs don't go through the session either.
 
 ## Connections
 
