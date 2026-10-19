@@ -1,6 +1,6 @@
 jsbeeb features a simple debugger.
 
-Bring up the debugger with ctrl-HOME.
+Bring up the debugger with Alt-S (⌥S on a Mac) or the pause button on the top bar; Alt-S again leaves it and resumes.
 
 Once in the debugger the following keys are active:
 * `g` - resume normal running
@@ -22,8 +22,8 @@ jsbeeb puts a small set of names on `window` for use from the browser's JavaScri
 * `processor` - the 6502 itself. Registers as `processor.a`, `x`, `y`, `s`, `pc`; memory via `readmem`/`writemem`; the debug hooks, `dumpTrace()` and `disassembler` described below.
 * `video` - the video ULA and CRTC internals.
 * `soundChip` - the sound chip internals.
-* `go()` - resume emulation.
-* `stop(debug)` - halt emulation; `stop(true)` also drops into the debugger at the current PC.
+* `go()` - resume emulation, leaving the debugger if it is open.
+* `stop(debug)` - pause emulation, as Alt-P does (`g` then resumes and `n` runs one frame); `stop(true)` drops into the debugger at the current PC instead.
 * `hd(start, end)` - print a hex dump of memory from `start` up to (not including) `end`, e.g. `hd(0x400, 0x500)`.
 * `m7dump()` - print the MODE 7 screen RAM (&7C00-&7FE7) as text.
 * `benchmarkCpu(cycles)` / `benchmarkVideo(cycles)` - run the CPU or video emulation flat out for `cycles` cycles (default ten million) and report the achieved virtual MHz.
