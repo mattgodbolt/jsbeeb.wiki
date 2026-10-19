@@ -11,12 +11,13 @@ Once in the debugger the following keys are active:
 * `u` / `i` - move the memory view forward / back 8 bytes; `U` / `I` move it 64 bytes
 * `b` - go "back" in the disassembler stack. Clicking the blue highlighted addresses takes you to the destination of JSR etc. 'b' pops back to where you were disassembling before.
 * `t` - toggle a breakpoint on the highlighted instruction (you can also click in the margin)
+* `N` - advance the CPU by one clock cycle. An instruction only runs once enough presses have added up its cycles, so most presses do nothing. Straight after a breakpoint, though, it runs out the rest of the time slice the breakpoint interrupted, which can be tens of thousands of instructions ([#1062](https://github.com/mattgodbolt/jsbeeb/issues/1062)). Use `n` to step.
 
 `n`, `m` and `o` give up after about 65536 cycles if they haven't got where they were going, and show wherever the CPU has reached.
 
 The mouse wheel scrolls both the disassembly and the memory view. Clicking an address that an instruction reads or writes shows it in the memory view. The address box by each view goes to an address, typed in hex (`1900`, `$1900`, `&1900` or `0x1900`) or as a name the debugger shows. Values that changed since the debugger last stopped are highlighted, in memory, the registers, and the VIA and CRTC tables.
 
-Where jsbeeb has names for the code that's loaded, the disassembly shows them for the addresses it knows, and a line under it credits where the names came from.
+Where jsbeeb has names for the code that's loaded, the disassembly shows them for the addresses it knows, and a line under it credits where the names came from. The names come from the symbol sets in [beeb-meta-data](https://github.com/mattgodbolt/beeb-meta-data), published at `https://bbc.xania.org/meta/symbols/`; a set is used when the bytes in memory match it. There are sets for the BBC B's MOS 1.20 (UK, US and German), BBC BASIC II, DFS 2.26, Acorn's network filing systems and a number of games, but none yet for the Master's MOS or its BASIC.
 
 CPU breakpoints can be toggled by clicking in the margin of the disassembly. Memory watches and more sophisticated breakpoints are also supported, but require some JavaScript.
 
@@ -38,7 +39,7 @@ jsbeeb puts a small set of names on `window` for use from the browser's JavaScri
 Advanced
 --------
 
-To set conditional breakpoints, or to instrument memory reads and writes, bring up the Javascript console. You can do this from the browser's menu, or by pressing the hotkey associated with it (`ctrl-shift-J` in Chrome). While the emulator is running jsbeeb takes every keypress for the BBC, so pause it first (Alt-S or Alt-P) if the hotkey doesn't get through.
+To set conditional breakpoints, or to instrument memory reads and writes, bring up the Javascript console. You can do this from the browser's menu, or by pressing the hotkey associated with it (`ctrl-shift-J` in Chrome). While the emulator is running jsbeeb takes every keypress for the BBC, `ctrl-shift-J`, `ctrl-shift-I` and `F12` (BREAK) included, so pause it first (Alt-S or Alt-P): once it is paused the keys go to the browser as usual.
 
 In the Javascript console, most interaction is via the `processor` object. It has `readmem` and `writemem` functions which read and write the BBC memory map.
 ```javascript
@@ -48,7 +49,7 @@ processor.writemem(0x2b99,0)
 undefined
 ```
 
-`readmem` is a read by the CPU: it runs the `debugRead` hooks below, and reading a hardware register in the I/O area can change it (reading a VIA's data register clears its interrupt flags, for example). `processor.peekmem(addr)` reads the same memory map without either.
+`readmem` is a read by the CPU: it runs the `debugRead` hooks below, and reading a hardware register in the I/O area can change it (reading a VIA's data register clears its interrupt flags, for example). `processor.peekmem(addr)` reads the same memory map without either; hardware it can't read without side effects shows as &FF.
 
 To set breakpoints, there are `processor.debugInstruction`, `processor.debugRead` and `processor.debugWrite` hooks. To add a hook you supply a function which is run on every instruction, or read, or write respectively. It may then choose to stop the emulation on a breakpoint, or simply just print something out. You `add` the function to the relevant debug hook, and if it returns `true`, a breakpoint is entered.
 
