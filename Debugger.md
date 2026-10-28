@@ -5,15 +5,16 @@ Bring up the debugger with Alt-S (⌥S on a Mac) or the pause button on the top 
 Once in the debugger the following keys are active:
 * `g` - resume normal running
 * `n` - single step to the next instruction
-* `m` - step "over", that is, single step but don't follow JSRs
-* `o` - step "out", that is, run until the current subroutine returns
+* `m` - step "over", that is, single step but don't follow JSRs; on a branch back to an earlier instruction, run until the loop exits
+* `o` - step "out", that is, run until the current subroutine or interrupt handler returns (RTS or RTI)
+* `c` - run to the highlighted instruction
 * `j` / `k` - move the highlight in the disassembly view down / up one instruction
 * `u` / `i` - move the memory view forward / back 8 bytes; `U` / `I` move it 64 bytes
 * `b` - go "back" in the disassembler stack. Clicking the blue highlighted addresses takes you to the destination of JSR etc. 'b' pops back to where you were disassembling before.
 * `t` - toggle a breakpoint on the highlighted instruction (you can also click in the margin)
 * `N` - advance the CPU by one clock cycle. An instruction only runs once enough presses have added up its cycles, so most presses do nothing. Straight after a breakpoint, though, it runs out the rest of the time slice the breakpoint interrupted, which can be tens of thousands of instructions ([#1062](https://github.com/mattgodbolt/jsbeeb/issues/1062)). Use `n` to step.
 
-`n`, `m` and `o` give up after about 65536 cycles if they haven't got where they were going, and show wherever the CPU has reached.
+`m`, `o` and `c` run the machine until they get where they are going, however long that takes; if it takes more than a fiftieth of a second the machine is shown running, so you can type to it. A dialog or switching tabs only delays them. A breakpoint or watch, Alt-S, a pause, a reset, loading a state or opening the rewind panel ends them.
 
 The mouse wheel scrolls both the disassembly and the memory view. Clicking an address that an instruction reads or writes shows it in the memory view. The address box by each view goes to an address, typed in hex (`1900`, `$1900`, `&1900` or `0x1900`) or as a name the debugger shows. Values that changed since the debugger last stopped are highlighted, in memory, the registers, and the VIA and CRTC tables.
 
