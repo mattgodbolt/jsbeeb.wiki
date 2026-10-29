@@ -4,7 +4,7 @@ Bring up the debugger with Alt-S (⌥S on a Mac), the pause button on the top ba
 
 The debugger is a set of floating panels: a toolbar with the run and step buttons, the disassembly, memory, the registers (with the stack and a cycle count). Each can be opened and closed from the Debug menu, moved and resized, and jsbeeb remembers where you put them. The Debug menu also opens the watches, the disc surface and the decoded device panels. The System VIA panel shows the system VIA's registers by name along with the keyboard matrix. The User VIA panel shows port A as the printer's data, port B's user port lines lit while high (each tooltip says whether the VIA drives or reads it), the PCR with CA1 and CA2 as the printer's acknowledge and strobe and CB1 and CB2 on the user port, the ACR, IFR and IER as named bits, and the timers in cycles. The 6845 CRTC panel shows the CRTC's registers by meaning (timing, interlace, cursor, and the screen start and cursor as BBC addresses with the IC32 wrap) and its live character, scanline, row and address counters. Alt-S and Alt-D show and hide them with the other debug panels.
 
-Keys belong to the panel that offers them, and work only while the machine is stopped; while it runs, every key goes to the BBC. If two open panels offer the same key, the one clicked last gets it.
+Keys belong to the panel that offers them, and work only while the machine is stopped; while it runs, every key goes to the BBC. If two open panels offer the same key, the one clicked last gets it. Help's *Paused or debugging* tab lists every key the debugger's windows answer, made from the same tables the windows use.
 
 In the debugger:
 * `g` - resume normal running
