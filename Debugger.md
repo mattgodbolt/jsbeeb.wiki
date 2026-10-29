@@ -20,11 +20,11 @@ In the disassembly:
 * `t` - toggle a breakpoint on the highlighted instruction (you can also click in the margin)
 
 In the memory view:
-* `u` / `i` - move forward / back 8 bytes; `U` / `I` move it 64 bytes
+* `u` / `i` - move forward / back one row; `U` / `I` move it eight rows
 
 `m`, `o` and `c` run the machine until they get where they are going, however long that takes; if it takes more than a fiftieth of a second the machine is shown running, so you can type to it. A dialog or switching tabs only delays them. A breakpoint or watch, Alt-S, a pause, a reset, loading a state or opening the rewind panel ends them.
 
-The disassembly and memory panels show as many lines as fit: drag a panel taller or shorter to see more or fewer, and the highlighted instruction or address keeps its place. The mouse wheel scrolls both the disassembly and the memory view. Clicking an address that an instruction reads or writes shows it in the memory view. The "Go to" box in the disassembly's and memory's title bars goes to an address, typed in hex (`1900`, `$1900`, `&1900` or `0x1900`) or as a name the debugger shows. While the machine is stopped, values that changed since it last stopped are highlighted, in memory, the registers and the peripheral tables; while it runs, the panels mark what changed since the previous frame.
+The disassembly and memory panels show as many lines as fit: drag a panel taller or shorter to see more or fewer. The program counter, or the instruction you moved to, sits in the middle of the disassembly. Widen the disassembly to see more of long names; a name still cut short shows in full when you hover over it. Widen the memory panel to show 16, 32 or more bytes a row, each row starting on a multiple of its width; going to an address outlines its byte within its row. The mouse wheel scrolls both the disassembly and the memory view. Clicking an address that an instruction reads or writes shows it in the memory view. The "Go to" box in the disassembly's and memory's title bars goes to an address, typed in hex (`1900`, `$1900`, `&1900` or `0x1900`) or as a name the debugger shows. While the machine is stopped, values that changed since it last stopped are highlighted, in memory, the registers and the peripheral tables; while it runs, the panels mark what changed since the previous frame.
 
 An operand that addresses a hardware register in SHEILA (&FE00 to &FEFF) keeps its address and is followed by the register's name, as in `STA $fe40 ; SysVIA.ORB`, for the machine's model and fittings.
 
