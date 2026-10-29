@@ -1,24 +1,34 @@
 jsbeeb features a simple debugger.
 
-Bring up the debugger with Alt-S (⌥S on a Mac) or the pause button on the top bar; Alt-S again leaves it and resumes.
+Bring up the debugger with Alt-S (⌥S on a Mac), the pause button on the top bar, or Debug > Enter the debugger. This stops the machine and opens the debugger's panels. Alt-S again resumes and closes them; `g` or the play button resumes and leaves them open, following the machine as it runs. Alt-D (or Debug > Show the debug panels) shows or hides the panels without stopping or starting the machine.
 
-Once in the debugger the following keys are active:
+The debugger is a set of floating panels: a toolbar with the run and step buttons, the disassembly, memory, the registers (with the stack and a cycle count), and the peripherals (the raw system VIA, user VIA and CRTC tables). Each can be opened and closed from the Debug menu, moved and resized, and jsbeeb remembers where you put them. The Debug menu also opens the watches, the disc surface and the decoded System VIA panel, which shows the system VIA's registers by name along with the keyboard matrix.
+
+Keys belong to the panel that offers them, and work only while the machine is stopped; while it runs, every key goes to the BBC. If two open panels offer the same key, the one clicked last gets it.
+
+In the debugger:
 * `g` - resume normal running
 * `n` - single step to the next instruction
 * `m` - step "over", that is, single step but don't follow JSRs; on a branch back to an earlier instruction, run until the loop exits
 * `o` - step "out", that is, run until the current subroutine or interrupt handler returns (RTS or RTI)
+* `N` - advance the CPU by one clock cycle. An instruction only runs once enough presses have added up its cycles, so most presses do nothing. Straight after a breakpoint, though, it runs out the rest of the time slice the breakpoint interrupted, which can be tens of thousands of instructions ([#1062](https://github.com/mattgodbolt/jsbeeb/issues/1062)). Use `n` to step.
+
+In the disassembly:
 * `c` - run to the highlighted instruction
-* `j` / `k` - move the highlight in the disassembly view down / up one instruction
-* `u` / `i` - move the memory view forward / back 8 bytes; `U` / `I` move it 64 bytes
+* `j` / `k` - move the highlight down / up one instruction
 * `b` - go "back" in the disassembler stack. Clicking the blue highlighted addresses takes you to the destination of JSR etc. 'b' pops back to where you were disassembling before.
 * `t` - toggle a breakpoint on the highlighted instruction (you can also click in the margin)
-* `N` - advance the CPU by one clock cycle. An instruction only runs once enough presses have added up its cycles, so most presses do nothing. Straight after a breakpoint, though, it runs out the rest of the time slice the breakpoint interrupted, which can be tens of thousands of instructions ([#1062](https://github.com/mattgodbolt/jsbeeb/issues/1062)). Use `n` to step.
+
+In the memory view:
+* `u` / `i` - move forward / back 8 bytes; `U` / `I` move it 64 bytes
 
 `m`, `o` and `c` run the machine until they get where they are going, however long that takes; if it takes more than a fiftieth of a second the machine is shown running, so you can type to it. A dialog or switching tabs only delays them. A breakpoint or watch, Alt-S, a pause, a reset, loading a state or opening the rewind panel ends them.
 
-The mouse wheel scrolls both the disassembly and the memory view. Clicking an address that an instruction reads or writes shows it in the memory view. The address box by each view goes to an address, typed in hex (`1900`, `$1900`, `&1900` or `0x1900`) or as a name the debugger shows. Values that changed since the debugger last stopped are highlighted, in memory, the registers, and the VIA and CRTC tables.
+The mouse wheel scrolls both the disassembly and the memory view. Clicking an address that an instruction reads or writes shows it in the memory view. The "Go to" box in the disassembly's and memory's title bars goes to an address, typed in hex (`1900`, `$1900`, `&1900` or `0x1900`) or as a name the debugger shows. While the machine is stopped, values that changed since it last stopped are highlighted, in memory, the registers and the peripheral tables; while it runs, the panels mark what changed since the previous frame.
 
-Where jsbeeb has names for the code that's loaded, the disassembly shows them for the addresses it knows, and a line under it credits where the names came from. The names come from the symbol sets in [beeb-meta-data](https://github.com/mattgodbolt/beeb-meta-data), published at `https://bbc.xania.org/meta/symbols/`; a set is used when the bytes in memory match it. There are sets for the BBC B's MOS 1.20 (UK, US and German), BBC BASIC II, DFS 2.26, Acorn's network filing systems and a number of games, but none yet for the Master's MOS or its BASIC.
+An operand that addresses a hardware register in SHEILA (&FE00 to &FEFF) keeps its address and is followed by the register's name, as in `STA $fe40 ; SysVIA.ORB`, for the machine's model and fittings.
+
+Where jsbeeb has names for the code that's loaded, the disassembly shows them for the addresses it knows, and a line under the disassembly and memory panels credits where the names came from. The names come from the symbol sets in [beeb-meta-data](https://github.com/mattgodbolt/beeb-meta-data), published at `https://bbc.xania.org/meta/symbols/`; a set is used when the bytes in memory match it. There are sets for the BBC B's MOS 1.20 (UK, US and German), BBC BASIC II, DFS 2.26, Acorn's network filing systems and a number of games, but none yet for the Master's MOS or its BASIC.
 
 CPU breakpoints can be toggled by clicking in the margin of the disassembly. Memory watches and more sophisticated breakpoints are also supported, but require some JavaScript.
 
