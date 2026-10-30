@@ -10,7 +10,7 @@ jsbeeb puts a small set of names on `window` for use from the browser's JavaScri
 * `soundChip` - the sound chip internals.
 * `go()` - resume emulation, leaving the debugger if it is open.
 * `stop(debug)` - pause emulation, as Alt-P does (`g` then resumes and `n` runs one frame); `stop(true)` drops into the debugger at the current PC instead.
-* `hd(start, end)` - print a hex dump of memory from `start` up to (not including) `end`, e.g. `hd(0x400, 0x500)`. It reads with `readmem`, so see the note below before dumping the I/O area (&FC00-&FEFF).
+* `hd(start, end)` - print a hex dump of memory from `start` up to (not including) `end`, e.g. `hd(0x400, 0x500)`. It reads with `peekmem`, so dumping the I/O area changes nothing and hits no read breakpoint; hardware it can't read without side effects shows as &FF.
 * `m7dump()` - print the MODE 7 screen RAM (&7C00-&7FE7) as text.
 * `benchmarkCpu(cycles)` / `benchmarkVideo(cycles)` - run the CPU or video emulation flat out for `cycles` cycles (default ten million) and print how long it took and the virtual MHz achieved.
 * `profileCpu(cycles)` / `profileVideo(cycles)` - the same, wrapped in `console.profile()` so the browser's profiler captures the run.
