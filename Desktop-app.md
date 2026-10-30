@@ -21,7 +21,8 @@ The app remembers the settings you change and the discs and tape you load from i
 * **File**: **Load disc 0...** and **Load disc 1...** (`.ssd`, `.dsd` or a ZIP of one), **Discs and Tapes...** (the media window), **Load Tape from File...** (`.uef` or a ZIP of one), and Quit.
 * **Edit**: Paste, which types the clipboard into the BBC.
 * **View**: reload, the developer tools (for the [[Debugger console]]), zoom and full screen.
-* **Machine**: **Configuration...** (the Settings dialog), **Save State...** (Ctrl+S), **Load State...** (Ctrl+O), **Rewind...**, **Pause and Show Debugger**, **Resume**, **Soft Reset** and **Hard Reset**. See [[Save states and rewind]].
+* **Machine**: **Settings...**, **Save State...** (Ctrl+S), **Load State...** (Ctrl+O), **Rewind...**, **Pause and Show Debugger**, **Resume**, **Soft Reset** and **Hard Reset**. See [[Save states and rewind]]. Unlike Alt-S, **Pause and Show Debugger** only ever stops, and **Resume** leaves the debugger's panels open.
+* **Debug**: **Enter or Leave the Debugger** (Alt-S), **Show or Hide the Debug Panels** (Alt-D), and every panel of the website's Debug menu, in the same groups, ticked while open. See [[Debugger]].
 * **Help**: the help, the About box, and a link to the project on GitHub.
 
 The Alt shortcuts work as they do on the website (Alt-S for the debugger, Alt-M for the media window and so on); Help lists them.

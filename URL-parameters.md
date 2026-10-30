@@ -26,7 +26,8 @@ How they are read:
 * `hasTeletextAdaptor` - fit a teletext adaptor.
 * `hasEconet` - fit Econet, with a file server. `stationId=N` sets this machine's station number (101 if not given).
 * `hasVideoNula` - fit a VideoNuLA (4096-colour palette).
-* `rom=X` - load the URL or path `X` as an extra ROM. Give it more than once for more ROMs. A URL on another site must allow cross-site requests. A ZIP is searched for a `.rom` file.
+* `rom=X` - load the URL or path `X` as an extra ROM, in the highest sideways bank the machine leaves free. Give it more than once for more ROMs. A URL on another site must allow cross-site requests, `github:OWNER/REPO/PATH` loads one from a public GitHub repo, and a ZIP is searched for a `.rom` file.
+* `rom.N=X` - load ROM `X`, as for `rom`, into sideways bank `N` (0 to 15, or A to F), e.g. `model=Master&rom.7=github:mattgodbolt/xmos/original.rom`. A bank holding sideways RAM takes it as RAM; one already holding a ROM stops the boot with an error saying what is there. The readme has the details.
 * `cpuMultiplier=X` - run the CPU `X` times as fast as the rest of the machine. May be below one.
 * `mouseJoystickEnabled` - the mouse's position over the screen is an analogue joystick (channels 0 and 1).
 * `microphoneChannel=N` - feed the microphone into analogue channel `N` (0 to 3).
@@ -70,6 +71,7 @@ A ZIP is opened, and the image inside it used. The media window writes these for
 * `keyLayout=physical`, `natural` or `gaming` - the keyboard layout; see the readme's [Keyboard Layouts](https://github.com/mattgodbolt/jsbeeb#keyboard-layouts).
 * `KEY.HOSTKEY=BBCKEY` - make a key on your keyboard press a BBC key, e.g. `KEY.ENTER=COPY`. See the readme's [Remapping Keys](https://github.com/mattgodbolt/jsbeeb#remapping-keys) for the key names.
 * `GP.CONTROL=BBCKEY` - make a gamepad control press a BBC key, e.g. `GP.FIRE=COPY`. See the readme's [Joystick Support](https://github.com/mattgodbolt/jsbeeb#joystick-support). The older `UP=`, `DOWN=`, `LEFT=`, `RIGHT=` and `FIRE=` (in capitals) mean the same as `GP.UP=` and so on.
+* `touchkeys` - offer the on-screen BBC keyboard, which otherwise appears only on a touch screen or in a narrow window (never on the Atom, nor with `embed`).
 
 ## Picture and sound
 
@@ -99,4 +101,4 @@ A ZIP is opened, and the image inside it used. The media window writes these for
 * `fakeVideo` - run without the video chip, to measure the rest of the machine.
 * `glEnabled=false` - draw with a plain 2D canvas instead of WebGL.
 * `lowLatency=false` - don't ask the browser for a low-latency canvas.
-* `labels=URL` - names for the debugger from a BeebAsm, VICE or b-em label file; `labels.N=URL` ties them to sideways bank `N`. See [[Debugger labels and symbols]].
+* `labels=URL` - names for the debugger from a BeebAsm, VICE or b-em label file, given more than once for more files; `labels.N=URL` ties a file's names to sideways bank `N`. See [[Debugger labels and symbols]].

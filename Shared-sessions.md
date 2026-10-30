@@ -42,8 +42,8 @@ The host takes control back when it presses BREAK, and when the person in contro
 * Joysticks, gamepads, the mouse joystick and the accessibility switches aren't sent. Every machine's analogue inputs read the middle for the whole session.
 * Anything that pauses the host (a dialog, the rewind strip, loading a state, the pause button) pauses everyone until it's done.
 * The host's BREAK goes through the session like any key. **Reset > Hard reset** or a rewind on the host starts everyone afresh from the host's machine.
-* Pasting on the host doesn't go through the session: each guest's machine drifts from the host's, notices, says it has desynced and is brought back in step from the host. A paste can do this more than once, and the second notice asks for a bug report ([#1407](https://github.com/mattgodbolt/jsbeeb/issues/1407)).
-* Loading a state, the debugger and changing discs don't go through the session either.
+* A paste, by the host or a guest, goes through the session as keys, typed in as if by hand, so everyone's machine gets it.
+* Loading a state, the debugger and changing discs don't go through the session. On the host, the guests are brought back in step from the host's machine; on a guest, it is undone the same way.
 
 ## Connections
 

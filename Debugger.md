@@ -1,45 +1,59 @@
-jsbeeb features a simple debugger. It has picked up a fair few panels since that sentence was first written, so this page is now the way in, and the details live on the pages below.
+jsbeeb has a debugger built in. It started out as a simple one, and has since picked up rather a lot of panels, so this page is the way in and the details live on the pages below.
 
 ## Contents
 
-* [[Debugger code and memory]] - the disassembly, memory and registers panels: stepping, going to an address, editing bytes, sideways banks, the stopwatch and the beam
-* [[Debugger breakpoints and watches]] - the Breakpoints panel, conditions, watches that stop the machine, and tight loops
+* [[Debugger code and memory]] - the disassembly, memory and registers panels: going to an address, editing bytes, sideways banks, the stopwatch and the beam
+* [[Debugger breakpoints and watches]] - the Breakpoints panel, conditions, special stops, watches that stop the machine, and tight loops
 * [[Debugger device panels]] - the VIAs, CRTC, sound chip, video ULA, disc controller, paging and ROMs decoded, the disc surface, and BASIC
 * [[Debugger labels and symbols]] - where the names in the disassembly come from, and adding your own from a label file
 * [[Debugger console]] - the names jsbeeb puts on `window` for the browser's JavaScript console, and scripting breakpoints and debug hooks from there
 
 ## Getting in and out
 
-Bring up the debugger with Alt-S (⌥S on a Mac), the pause button on the top bar, or Debug > Enter the debugger. This stops the machine and opens the debugger's panels. Alt-S again resumes and closes them; `g` or the play button resumes and leaves them open, following the machine as it runs. Alt-D (or Debug > Show the debug panels) shows or hides the panels without stopping or starting the machine.
+| To | Do |
+|---|---|
+| stop in the debugger | Alt-S (⌥S on a Mac), the pause button on the top bar, or Debug > Enter the debugger |
+| resume and put the panels away | Alt-S again, or Debug > Leave the debugger |
+| resume and keep the panels open | `g`, or the play button (on the top bar or the debugger toolbar) |
+| show or hide the panels, leaving the machine be | Alt-D, or Debug > Show the debug panels |
+| pause without the debugger | Alt-P; then `g` resumes and `n` runs one frame |
 
-Alt-P is a plain pause, without the debugger: `g` resumes from there and `n` runs one frame.
+Entering the debugger opens the panels you had open last time, or the toolbar, disassembly, registers and memory if this is your first go. The toolbar always comes along, as it has the buttons. While the on-screen keyboard is showing, entering the debugger opens nothing, so as not to bury it; the Debug menu and Alt-D still work.
+
+The desktop app has the same Debug menu; see [[Desktop app]].
 
 ## The panels and the Debug menu
 
-The debugger is a set of floating panels: a toolbar with the run and step buttons, the disassembly, memory, and the registers (with the stack and a cycle count), plus as many of the others as you care to open. Each can be opened and closed from the Debug menu, moved and resized, and jsbeeb remembers where you put them. Alt-S and Alt-D show and hide them all together.
+The debugger is a set of floating panels. Each can be opened and closed from the Debug menu (ticked while open), moved and resized, and jsbeeb remembers where you put them. The menu lists them in three groups, each in alphabetical order:
 
-The Debug menu lists every panel in three groups, each in alphabetical order:
+| Group | Panels |
+|---|---|
+| CPU | [Breakpoints](Debugger-breakpoints-and-watches#the-breakpoints-panel), Debugger toolbar, [Disassembly, Memory, Registers](Debugger-code-and-memory), [Watches](Debugger-breakpoints-and-watches#watches) |
+| Hardware | 6845 CRTC, Disc controller, Disc surface, Paging and ROMs, Sound chip, System VIA, User VIA, Video ULA: see [[Debugger device panels]] |
+| Software | [BASIC](Debugger-device-panels#basic) |
 
-* CPU: the debugger's own panels (toolbar, [disassembly, memory and registers](Debugger-code-and-memory)), [Breakpoints](Debugger-breakpoints-and-watches#the-breakpoints-panel) and [Watches](Debugger-breakpoints-and-watches#watches).
-* Hardware: the disc surface and the decoded device panels, on [[Debugger device panels]].
-* Software: [BASIC](Debugger-device-panels#basic).
+The Atom gets the CPU group, the Disc controller and the Disc surface; the rest are BBC chips it never had.
 
-While the machine is stopped, values that changed since it last stopped are highlighted, in memory, the registers and the device panels; while it runs, the panels mark what changed since the previous frame.
+Alt-S and Alt-D show and hide every panel at once, except Watches and Disc surface, which stay as you left them. That way a watch can keep an eye on things while you play.
+
+While the machine is stopped, values that changed since it last stopped are highlighted in memory, the registers and the device panels; while it runs, the panels mark what changed since the previous frame.
+
+The toolbar has Run, Stop, Step, Step over, Step out, Run to cursor and VSync buttons, which do what the keys below do. When the machine stops in a tight loop, a line under the toolbar says so; see [tight loops](Debugger-breakpoints-and-watches#tight-loops).
 
 ## Keys
 
-Keys belong to the panel that offers them, and work only while the machine is stopped; while it runs, every key goes to the BBC. If two open panels offer the same key, the one clicked last gets it. Help's *Paused or debugging* tab lists every key the debugger's windows answer, made from the same tables the windows use.
+While the machine runs, every key goes to the BBC. Once it is stopped (paused or in the debugger), the panels' keys work, each while its panel is open. If two open panels offer the same key, the one in front gets it. Each panel lists its keys along its bottom, and Help's *Paused or debugging* tab lists the lot, made from the same tables the panels use.
 
-In the debugger:
+In the debugger (the toolbar's keys):
 
 | Key | Does |
 |---|---|
-| `g` | resume normal running |
-| `n` | single step to the next instruction |
-| `m` | step "over", that is, single step but don't follow JSRs; on a branch back to an earlier instruction, run until the loop exits |
-| `o` | step "out", that is, run until the current subroutine or interrupt handler returns (RTS or RTI) |
-| `v` | run to the start of the next vsync (also the VSync button on the toolbar) |
+| `g` | resume running |
+| `n` | step one instruction |
 | `N` | advance the CPU by one clock cycle (see below) |
+| `m` | step "over": don't follow a JSR; on a branch back to an earlier instruction, run until the loop exits |
+| `o` | step "out": run until the current subroutine or interrupt handler returns (RTS or RTI) |
+| `v` | run to the start of the next vsync |
 
 In the disassembly:
 
@@ -47,25 +61,34 @@ In the disassembly:
 |---|---|
 | `c` | run to the highlighted instruction |
 | `j` / `k` | move the highlight down / up one instruction |
-| `b` | go "back" in the disassembler stack. Clicking the blue highlighted addresses takes you to the destination of JSR etc. `b` pops back to where you were disassembling before. |
-| `t` | toggle a breakpoint on the highlighted instruction (you can also click in the margin) |
+| `b` | go "back": after clicking a blue jump target (the destination of a JSR and the like), `b` returns to where you were |
+| `t` | set or clear a breakpoint on the highlighted instruction (clicking in the margin does the same) |
 
-In the memory view:
+In the memory panel:
 
 | Key | Does |
 |---|---|
-| `u` / `i` | move forward / back one row |
-| `U` / `I` | move forward / back eight rows |
+| `u` / `i` | forward / back one row |
+| `U` / `I` | forward / back eight rows |
 
-In the BASIC panel:
+In the BASIC panel (in the debugger, while BASIC is running):
 
 | Key | Does |
 |---|---|
 | `s` | run to BASIC's next statement |
 
+In a plain pause:
+
+| Key | Does |
+|---|---|
+| `g` | resume |
+| `n` | run one frame |
+
+The disassembly's and memory's keys work in a plain pause too, and `c` from a pause drops into the debugger first.
+
 `N` is rather more literal than it looks. An instruction only runs once enough presses have added up its cycles, so most presses do nothing. Straight after a breakpoint, though, it runs out the rest of the time slice the breakpoint interrupted, which can be tens of thousands of instructions ([#1062](https://github.com/mattgodbolt/jsbeeb/issues/1062)). Use `n` to step.
 
-`m`, `o` and `c` run the machine until they get where they are going, however long that takes; if it takes more than a fiftieth of a second the machine is shown running, so you can type to it. A dialog or switching tabs only delays them. A breakpoint or watch, Alt-S, a pause, a reset, loading a state or opening the rewind panel ends them.
+`m`, `o`, `c`, `v`, BASIC's `s` and the run-to boxes run the machine until they get where they are going, however long that takes. If it takes more than a fiftieth of a second the machine is shown running, so you can type to it while you wait. A dialog or switching tabs only delays them. A breakpoint or watch, Alt-S, a pause, a reset, loading a state or opening the rewind panel ends them.
 
 ## Looking for something that used to be here?
 
@@ -77,4 +100,4 @@ This page used to hold everything in one long scroll. Old links to its two secti
 
 ### Advanced
 
-Scripting breakpoints, the `debugInstruction`, `debugRead` and `debugWrite` hooks, `dumpTrace()` and the disassembler from the JavaScript console are on [Debugger console](Debugger-console#advanced).
+Scripting breakpoints, the `debugInstruction`, `debugRead`, `debugWrite` and `debugInterrupt` hooks, `dumpTrace()` and the disassembler from the JavaScript console are on [Debugger console](Debugger-console#advanced).
