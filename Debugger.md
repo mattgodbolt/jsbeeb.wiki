@@ -45,7 +45,9 @@ You can add your own names from a label file, by dropping it on any debugger pan
 
 A line under the disassembly lists the loaded files, each with a menu tying its names for &8000 to &BFFF to one sideways bank (they then show only while that bank is paged in) and a × to forget it; `labels.N=<url>` ties a URL's file to bank N. A file's names win over the symbol sets'. Dropping a file with the same name again replaces it, keeping its bank, which suits re-dropping after each build. Dropped files last until the page is reloaded; the URL is the way to keep one.
 
-CPU breakpoints can be toggled by clicking in the margin of the disassembly. Memory watches and more sophisticated breakpoints are also supported, but require some JavaScript.
+CPU breakpoints can be toggled by clicking in the margin of the disassembly. A watch can stop the machine too: its **brk** control, beside its format, offers off, "on change", or a condition such as `42`, `!= $20` or `> &7f` (a bare value means `=`; `==`, `<`, `<=`, `>` and `>=` also work; numbers are decimal unless marked hex with `$`, `&` or `0x`). When a CPU write changes the watched value, and makes it match the condition if there is one, the machine stops after that instruction with the watch highlighted. On a hardware register every CPU write to it stops (testing the condition against the byte written), but changes the device makes itself never do. More sophisticated breakpoints are also supported, but require some JavaScript.
+
+The rewind panel's thumbnails and previews run past breakpoints and watches, so they always show a whole frame.
 
 The console surface
 -------------------
