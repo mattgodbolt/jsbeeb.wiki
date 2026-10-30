@@ -40,7 +40,9 @@ The Disc controller panel shows the 8271 (B and Atom) or 1770 (Master, or a B fi
 
 ### Logging
 
-Its "commands" and "state changes" toggles log what the controller does into the panel (the `logFdcCommands` and `logFdcStateChanges` URL flags turn them on at load).
+The panel keeps a log of what the controller gets up to, with three toggles: **commands** spells out each command and its result (`read data, drive 0: track 3, sector 0, 8 × 256 bytes`, then `done: ok`), with the raw bytes alongside in a dimmer colour for those who think in hex; **state changes** follows the controller from state to state; and **drives** logs the motors, the head stepping, and the head hitting its end stop (the clang you may remember from real drives). Warnings, when the emulation sees a program do something odd to the controller, always show.
+
+The toggles are remembered, so to log a boot, switch them on and press Break. The **filter** box shows only the lines that match, and **copy** puts them on the clipboard, which is the way to get a big log out for a proper grep.
 
 ## Disc surface
 
