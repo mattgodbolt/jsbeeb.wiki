@@ -19,6 +19,20 @@ Each can carry:
 
 Breakpoints are remembered between visits. They can also be set from the browser's console; see `processor.breakpoints` on [[Debugger console]].
 
+## Special stops
+
+Some things worth stopping on don't live at an address. The **Stop on…** menu beside the add field offers them:
+
+* any `BRK`
+* an undocumented opcode, which usually means the program has wandered somewhere it shouldn't
+* IRQ or NMI entry, stopping at the handler's first instruction (the hit's PC is where the interrupt will return to)
+* the start of vsync
+* the start of a TV line: type the line number in the add field first
+
+They take a condition, hit count and stop or log like any other breakpoint, so "stop when the system VIA's vsync flag is set" is an IRQ stop with the condition `?&FE4D AND 2`.
+
+The same menu has a few common register stops, which are ordinary breakpoints with a sensible name on: code running in the I/O area (&FC00 to &FEFF, where no well behaved program executes, so this catches a crash the moment it happens), writes to ROMSEL or (on a Master) ACCCON, disc controller commands, and sound chip writes. Each is offered only on machines that have the register.
+
 ## Conditions
 
 A condition can use these names:
