@@ -45,7 +45,13 @@ You can add your own names from a label file, by dropping it on any debugger pan
 
 A line under the disassembly lists the loaded files, each with a menu tying its names for &8000 to &BFFF to one sideways bank (they then show only while that bank is paged in) and a × to forget it; `labels.N=<url>` ties a URL's file to bank N. A file's names win over the symbol sets'. Dropping a file with the same name again replaces it, keeping its bank, which suits re-dropping after each build. Dropped files last until the page is reloaded; the URL is the way to keep one.
 
-CPU breakpoints can be toggled by clicking in the margin of the disassembly. A watch can stop the machine too: its **brk** control, beside its format, offers off, "on change", or a condition such as `42`, `!= $20` or `> &7f` (a bare value means `=`; `==`, `<`, `<=`, `>` and `>=` also work; numbers are decimal unless marked hex with `$`, `&` or `0x`). When a CPU write changes the watched value, and makes it match the condition if there is one, the machine stops after that instruction with the watch highlighted. On a hardware register every CPU write to it stops (testing the condition against the byte written), but changes the device makes itself never do. More sophisticated breakpoints are also supported, but require some JavaScript.
+CPU breakpoints can be toggled by clicking in the margin of the disassembly; a dot shows wherever one would stop, including one pinned to a sideways bank while that bank is shown. The **Breakpoints** panel (Debug menu, or *breakpoints* under the disassembly) lists every breakpoint, however it was set, to enable, edit, show or remove. Add one by address, range (`&3000-&7FFF`), label or SHEILA register (`SysVIA.ORB`), as an execute, read, write or access (read or write) breakpoint; reads include fetching instructions. Each can carry a condition, a hit count (it acts on that hit and every one after), a sideways bank, and an action: stop, or log the hit and run on. Breakpoints are remembered between visits.
+
+A condition can use the registers `A X Y S P`, `PC` (the instruction making the access), the flags `C Z I D V N` (1 or 0), `value` (the byte read or written, or the opcode for an execute breakpoint), `old` (the byte a write replaces) and `?addr` to read memory. BBC BASIC's `= <> AND OR EOR NOT` and C's `== != && || ! & | ^` both work, with numbers in decimal or hex marked `&`, `$` or `0x`. True is -1 as in BASIC, but `NOT` is logical, and comparisons bind tighter than `AND`, so testing a bit takes brackets: `(A AND 8) = 8`.
+
+When the machine stops in a tight loop waiting on something, a line under the debugger toolbar says where the loop is and which addresses it polls (`SysVIA.IFR ($fe4d)`, say), with a button to open the panel of each device it polls. A delay loop, or one doing real work, shows nothing.
+
+A watch can stop the machine too: its **brk** control, beside its format, offers off, "on change", or a condition such as `42`, `!= $20` or `> &7f` (a bare value means `=`; `==`, `<`, `<=`, `>` and `>=` also work; numbers are decimal unless marked hex with `$`, `&` or `0x`). When a CPU write changes the watched value, and makes it match the condition if there is one, the machine stops after that instruction with the watch highlighted. On a hardware register every CPU write to it stops (testing the condition against the byte written), but changes the device makes itself never do. A watch's break is one of the CPU's breakpoints, so it shows in the Breakpoints panel too, and is set and cleared from the watch.
 
 The rewind panel's thumbnails and previews run past breakpoints and watches, so they always show a whole frame.
 
@@ -67,7 +73,7 @@ jsbeeb puts a small set of names on `window` for use from the browser's JavaScri
 Advanced
 --------
 
-To set conditional breakpoints, or to instrument memory reads and writes, bring up the Javascript console. You can do this from the browser's menu, or by pressing the hotkey associated with it (`ctrl-shift-J` in Chrome). While the emulator is running jsbeeb takes every keypress for the BBC, `ctrl-shift-J`, `ctrl-shift-I` and `F12` (BREAK) included, so pause it first (Alt-S or Alt-P): once it is paused the keys go to the browser as usual.
+To script breakpoints, or to instrument memory reads and writes, bring up the Javascript console. You can do this from the browser's menu, or by pressing the hotkey associated with it (`ctrl-shift-J` in Chrome). While the emulator is running jsbeeb takes every keypress for the BBC, `ctrl-shift-J`, `ctrl-shift-I` and `F12` (BREAK) included, so pause it first (Alt-S or Alt-P): once it is paused the keys go to the browser as usual.
 
 In the Javascript console, most interaction is via the `processor` object. It has `readmem` and `writemem` functions which read and write the BBC memory map.
 ```javascript
@@ -79,7 +85,9 @@ undefined
 
 `readmem` is a read by the CPU: it runs the `debugRead` hooks below, and reading a hardware register in the I/O area can change it (reading a VIA's data register clears its interrupt flags, for example). `processor.peekmem(addr)` reads the same memory map without either; hardware it can't read without side effects shows as &FF.
 
-To set breakpoints, there are `processor.debugInstruction`, `processor.debugRead` and `processor.debugWrite` hooks. To add a hook you supply a function which is run on every instruction, or read, or write respectively. It may then choose to stop the emulation on a breakpoint, or simply just print something out. You `add` the function to the relevant debug hook, and if it returns `true`, a breakpoint is entered.
+`processor.breakpoints` is the same model the Breakpoints panel shows. `processor.breakpoints.add({kind: "write", start: 0xfe40})` sets a breakpoint and returns its id; `add({kind: "execute", start: 0x8000, end: 0x80ff, bank: 12, condition: "A = &0D AND ?&70 <> 0", hitCount: 3, action: "log"})` shows the rest of what one can say. `list()`, `get(id)`, `update(id, changes)`, `remove(id)`, `clear()` and `resetHits()` manage them, and a `log` breakpoint prints each hit to the console. The raw hooks below remain for anything a condition can't say.
+
+For that, there are `processor.debugInstruction`, `processor.debugRead` and `processor.debugWrite` hooks. To add a hook you supply a function which is run on every instruction, or read, or write respectively. It may then choose to stop the emulation on a breakpoint, or simply just print something out. You `add` the function to the relevant debug hook, and if it returns `true`, a breakpoint is entered.
 
 The instruction hook gets the program counter and the opcode about to run, the read hook gets the address (and the value read, except that zero page and stack reads pass 0 there for now: [#1399](https://github.com/mattgodbolt/jsbeeb/issues/1399)), and the write hook gets the address and the value to be written. The CPU registers are available as `processor.a` etc.
 
