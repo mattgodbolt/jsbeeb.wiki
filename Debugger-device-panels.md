@@ -48,6 +48,8 @@ The toggles are remembered, so to log a boot, switch them on and press Break. Th
 
 The Disc surface panel draws one side of one drive's disc as the physical platter, coloured either by raw pulse density or by what the decoder makes of each word, with the head drawn where it sits.
 
+**Report** lists what is odd about the side shown: bad CRCs, sectors whose header claims another track, short or long tracks, odd sector counts and tracks with no sectors at all. Click a line to zoom to it. The drive bay in the media window has its own Report button that opens the same list, and under each drive it says whether the image reads as 40 or 80 track and why, plus anything peculiar about an HFE file.
+
 ## Paging and ROMs
 
 The Paging and ROMs panel (not on the Atom) shows ROMSEL, on a Master ACCCON's bits, and each sideways socket with its ROM's title, sideways RAM or empty, the paged bank lit.
