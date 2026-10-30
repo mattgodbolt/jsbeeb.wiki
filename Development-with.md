@@ -33,3 +33,7 @@ Just refresh the page after each build to test the application.
 `disc1=` also takes a full URL, so the copy of jsbeeb at [bbc.xania.org](https://bbc.xania.org/) can load a disc from any web server that sends an `Access-Control-Allow-Origin` header (the browser refuses it otherwise). A disc committed to a public GitHub repo loads with `disc1=github:OWNER/REPO/PATH`; see [[URL parameters]].
 
 You can also drop the `.ssd` on the jsbeeb page, or open it from the media window (**Media** on the top bar), but a link is quicker to repeat after every build.
+
+## Debugging it
+
+To see your own names in jsbeeb's [[Debugger]], have BeebAsm write its label dump (`-d` with `-labels <file>`), then drop it on a debugger panel or give it in the URL with `labels=`. See [[Debugger labels and symbols]].

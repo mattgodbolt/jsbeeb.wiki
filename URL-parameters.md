@@ -100,3 +100,4 @@ A ZIP is opened, and the image inside it used. The media window writes these for
 * `glEnabled=false` - draw with a plain 2D canvas instead of WebGL.
 * `lowLatency=false` - don't ask the browser for a low-latency canvas.
 * `logFdcCommands` / `logFdcStateChanges` - log what the disc controller does to the console.
+* `labels=URL` - names for the debugger from a BeebAsm, VICE or b-em label file; `labels.N=URL` ties them to sideways bank `N`. See [[Debugger labels and symbols]].

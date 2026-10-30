@@ -13,6 +13,11 @@ The BBC had a somewhat different-looking keyboard to a modern PC; the readme's [
 * [[Save states and rewind]]
 * [[Shared sessions]] - several people at the keyboard of one BBC, from their own browsers
 * [[Debugger]] - the built-in debugger and the browser console
+  * [[Debugger code and memory]] - disassembly, memory and registers
+  * [[Debugger breakpoints and watches]]
+  * [[Debugger device panels]] - the chips decoded, and BASIC
+  * [[Debugger labels and symbols]]
+  * [[Debugger console]] - scripting it all from the browser's JavaScript console
 * [[Desktop app]] - the Electron version
 * [[Cloud saves HOWTO]] - keeping a game's saves on a disc in Google Drive or the browser
 * [[Loading a BASIC file in]]

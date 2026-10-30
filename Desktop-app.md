@@ -20,7 +20,7 @@ The app remembers the settings you change and the discs and tape you load from i
 
 * **File**: **Load disc 0...** and **Load disc 1...** (`.ssd`, `.dsd` or a ZIP of one), **Discs and Tapes...** (the media window), **Load Tape from File...** (`.uef` or a ZIP of one), and Quit.
 * **Edit**: Paste, which types the clipboard into the BBC.
-* **View**: reload, the developer tools (for the [[Debugger]]'s console), zoom and full screen.
+* **View**: reload, the developer tools (for the [[Debugger console]]), zoom and full screen.
 * **Machine**: **Configuration...** (the Settings dialog), **Save State...** (Ctrl+S), **Load State...** (Ctrl+O), **Rewind...**, **Pause and Show Debugger**, **Resume**, **Soft Reset** and **Hard Reset**. See [[Save states and rewind]].
 * **Help**: the help, the About box, and a link to the project on GitHub.
 
