@@ -10,6 +10,7 @@ jsbeeb puts a small set of names on `window` for use from the browser's JavaScri
 * `soundChip` - the sound chip internals.
 * `go()` - resume emulation, leaving the debugger if it is open.
 * `stop(debug)` - pause emulation, as Alt-P does (`g` then resumes and `n` runs one frame); `stop(true)` drops into the debugger at the current PC instead.
+* `whoWrote(address)` - stop in the debugger and find what last wrote the byte at `address`, as [Who wrote this?](Debugger#who-wrote-this-byte) does from the memory panel, showing the answer in a notice. It returns a promise of `{ write, searched, stoppedBy }`: `write` is `{ pc, cycle, value }` (`pc` null for an edit in the memory panel) or null if nothing wrote it in the `searched` cycles back, and `stoppedBy` names what the search could not go back past, if anything; or `{ refusal }` saying why it could not search; or null if a later search ended it.
 * `hd(start, end)` - print a hex dump of memory from `start` up to (not including) `end`, e.g. `hd(0x400, 0x500)`. It reads with `peekmem`, so dumping the I/O area changes nothing and hits no read breakpoint; hardware it can't read without side effects shows as &FF.
 * `m7dump()` - print the MODE 7 screen RAM (&7C00-&7FE7) as text.
 * `benchmarkCpu(cycles)` / `benchmarkVideo(cycles)` - run the CPU or video emulation flat out for `cycles` cycles (default ten million) and print how long it took and the virtual MHz achieved.

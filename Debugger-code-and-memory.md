@@ -12,7 +12,7 @@ The "Go to" box in the disassembly's and memory's title bars goes to an address,
 
 In the disassembly, click an address an instruction reads or writes to show it in the memory panel, or a blue jump target (the destination of a JSR and the like) to follow it; `b` comes back again.
 
-Right-click an address in either panel, or an instruction's operand, for a menu that adds a watch on it; see [[Debugger breakpoints and watches]].
+Right-click an address in either panel, or an instruction's operand, for a menu that adds a watch on it (see [[Debugger breakpoints and watches]]) or, while the machine is stopped, finds [who wrote it](Debugger#who-wrote-this-byte).
 
 ## Clicking the screen
 

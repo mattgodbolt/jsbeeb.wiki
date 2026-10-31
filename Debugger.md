@@ -108,13 +108,23 @@ The buttons are greyed, with the reason in their tooltip, and `p` says why, when
 
 What the host holds when you step back (keys, joystick FIRE, BREAK) stays held where the machine lands. `P` looks back up to two seconds for the call it is to land on.
 
+## Who wrote this byte?
+
+While the machine is stopped, right-click a byte in the memory panel (or an address in the disassembly) and pick **Who wrote this?**. jsbeeb replays the same history step back uses, newest stretch first, watching for writes to that byte, and stops at the first stretch with one: the last write in it is the answer. A notice gives the instruction that wrote it, the value, the cycle (as the Registers panel counts them) and how long ago, with a **Step back to it** button that lands on that instruction, about to run, as long as the machine has not moved on since the search (otherwise search again). A byte last written by an edit in the memory panel says so.
+
+It looks for the byte as the CPU pages it now: on a Master, a write that went to shadow RAM is not one to the main RAM at the same address, and the other way round. A device register counts any write to its address; ROM, which a write leaves alone, is refused straight away.
+
+When nothing wrote the byte, the notice says how far back it looked: as far as the history goes (about thirty seconds), or up to something no replay can cross, which it names, as step back does. A search that goes back a long way takes a few seconds; the page keeps going meanwhile, and stepping or running the machine ends the search.
+
+On a machine with a second processor, only the BBC's own memory is searched: a write the parasite made to its own memory is not found.
+
 ## Looking for something that used to be here?
 
 This page used to hold everything in one long scroll. Old links to its two sections still land here, so:
 
 ### The console surface
 
-`processor`, `video`, `soundChip`, `go()`, `stop()`, `hd()`, `m7dump()` and the benchmark and profile calls are on [Debugger console](Debugger-console#the-console-surface).
+`processor`, `video`, `soundChip`, `go()`, `stop()`, `whoWrote()`, `hd()`, `m7dump()` and the benchmark and profile calls are on [Debugger console](Debugger-console#the-console-surface).
 
 ### Advanced
 
