@@ -38,7 +38,7 @@ Alt-S and Alt-D show and hide every panel at once, except Watches and Disc surfa
 
 While the machine is stopped, values that changed since it last stopped are highlighted in memory, the registers and the device panels; while it runs, the panels mark what changed since the previous frame.
 
-The toolbar has Run, Stop, Step, Step over, Step out, Run to cursor and VSync buttons, which do what the keys below do. When the machine stops in a tight loop, a line under the toolbar says so; see [tight loops](Debugger-breakpoints-and-watches#tight-loops).
+The toolbar has Run, Stop, Back, Back over, Step, Step over, Step out, Run to cursor and VSync buttons, which do what the keys below do. When the machine stops in a tight loop, a line under the toolbar says so; see [tight loops](Debugger-breakpoints-and-watches#tight-loops).
 
 ## Keys
 
@@ -51,6 +51,8 @@ In the debugger (the toolbar's keys):
 | `g` | resume running |
 | `n` | step one instruction |
 | `N` | advance the CPU by one clock cycle (see below) |
+| `p` | step back one instruction (see [stepping back](#stepping-back)) |
+| `P` | step back "over": to before the JSR (or the instruction an interrupt came after) that the instruction before returned from; otherwise as `p` |
 | `m` | step "over": don't follow a JSR; on a branch back to an earlier instruction, run until the loop exits |
 | `o` | step "out": run until the current subroutine or interrupt handler returns (RTS or RTI) |
 | `v` | run to the start of the next vsync |
@@ -89,6 +91,24 @@ The disassembly's and memory's keys work in a plain pause too, and `c` from a pa
 `N` is rather more literal than it looks. An instruction only runs once enough presses have added up its cycles, so most presses do nothing. Straight after a breakpoint, though, it runs out the rest of the time slice the breakpoint interrupted, which can be tens of thousands of instructions ([#1062](https://github.com/mattgodbolt/jsbeeb/issues/1062)). Use `n` to step.
 
 `m`, `o`, `c`, `v`, BASIC's `s` and the run-to boxes run the machine until they get where they are going, however long that takes. If it takes more than a fiftieth of a second the machine is shown running, so you can type to it while you wait. A dialog or switching tabs only delays them. A breakpoint or watch, Alt-S, a pause, a reset, loading a state or opening the rewind panel ends them.
+
+## Stepping back
+
+`p` and `P` take the machine back as if it had stopped there, with every panel showing the machine as it was. jsbeeb keeps a snapshot of the machine every frame (the last few) and every second (the last thirty, the same ones the rewind panel shows), and a log of what went into the machine since the oldest of them: keys, BREAK, the joystick FIRE buttons, a soft reset, bytes edited in the memory panel, and what the machine read from the analogue port, the touchscreen and the Master's clock. A step back puts the machine back to the newest snapshot from before where it is going and runs it forward to there, putting each of those back where it went in. It checks the run arrives at exactly the machine it started from, and if it does not, leaves the machine where it was and says so.
+
+From a frame snapshot a step back takes a few milliseconds; one that has to go back to a once-a-second snapshot takes a few hundred.
+
+Stepping back forgets what came after where it lands, a byte edited there included, and the rewind panel's snapshots from after it: carry on from there and the machine makes a new future, with whatever you do now.
+
+The buttons are greyed, with the reason in their tooltip, and `p` says why, when a step back cannot be done:
+
+- There is nothing to go back to yet: just after the page starts, a reset, loading a state, rewinding, or joining a shared session, until the machine has run for a frame.
+- Something went in that cannot be put back: a disc or tape being changed, a write to a disc, the cassette motor starting or stopping, a write to the Master's CMOS or the Atom's MMC card, keys typed in by a paste or an autotype, a `patch` or BASIC program from the URL going in, or a shared session starting or ending.
+- The machine is in a shared session, where stepping back would leave everyone else behind; Econet is fitted; or the cassette motor is running.
+
+What the host holds when you step back (keys, joystick FIRE, BREAK) stays held where the machine lands. `P` looks back up to two seconds for the call it is to land on.
+
+On the Atom a step back lands with the processor and memory right, but some of the hardware around them not quite as it was, until [#1757](https://github.com/mattgodbolt/jsbeeb/issues/1757) is fixed.
 
 ## Looking for something that used to be here?
 
