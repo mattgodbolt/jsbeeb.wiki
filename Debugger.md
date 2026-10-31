@@ -103,12 +103,10 @@ Stepping back forgets what came after where it lands, a byte edited there includ
 The buttons are greyed, with the reason in their tooltip, and `p` says why, when a step back cannot be done:
 
 - There is nothing to go back to yet: just after the page starts, a reset, loading a state, rewinding, or joining a shared session, until the machine has run for a frame.
-- Something went in that cannot be put back: a disc or tape being changed, a write to a disc, the cassette motor starting or stopping, a write to the Master's CMOS or the Atom's MMC card, keys typed in by a paste or an autotype, a `patch` or BASIC program from the URL going in, or a shared session starting or ending.
+- Something went in that cannot be put back: a disc or tape being changed, a write to a disc, the cassette motor (on the Atom, PLAY) starting or stopping, a write to the Master's CMOS or the Atom's MMC card, keys typed in by a paste or an autotype, a `patch` or BASIC program from the URL going in, or a shared session starting or ending.
 - The machine is in a shared session, where stepping back would leave everyone else behind; Econet is fitted; or the cassette motor is running.
 
 What the host holds when you step back (keys, joystick FIRE, BREAK) stays held where the machine lands. `P` looks back up to two seconds for the call it is to land on.
-
-On the Atom a step back lands with the processor and memory right, but some of the hardware around them not quite as it was, until [#1757](https://github.com/mattgodbolt/jsbeeb/issues/1757) is fixed.
 
 ## Looking for something that used to be here?
 
